@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-start-app",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tanstack-d1-test",
+      "database_id": "d1c05d0f-a14c-4ea6-8599-9c39440abb44",
+      "migrations_dir": "drizzle/migrations",
+    },
+  ],
+  //   "kv_namespaces": [
+  //     {
+  //       "binding": "CACHE",
+  //       "id": "",
+  //     },
+  //   ],
+}
