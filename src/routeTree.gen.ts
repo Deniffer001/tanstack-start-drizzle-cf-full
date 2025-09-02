@@ -15,6 +15,7 @@ import { Route as UsersRouteImport } from './routes/users'
 import { Route as RedirectRouteImport } from './routes/redirect'
 import { Route as PostsRouteImport } from './routes/posts'
 import { Route as DeferredRouteImport } from './routes/deferred'
+import { Route as DbUsersRouteImport } from './routes/db-users'
 import { Route as PathlessLayoutRouteImport } from './routes/_pathlessLayout'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UsersIndexRouteImport } from './routes/users.index'
@@ -28,6 +29,8 @@ import { Route as PathlessLayoutNestedLayoutRouteARouteImport } from './routes/_
 import { ServerRoute as CustomScriptDotjsServerRouteImport } from './routes/customScript[.]js'
 import { ServerRoute as ApiUsersServerRouteImport } from './routes/api/users'
 import { ServerRoute as ApiUsersUserIdServerRouteImport } from './routes/api/users.$userId'
+import { ServerRoute as ApiDbUsersServerRouteImport } from './routes/api/db.users'
+import { ServerRoute as ApiDbUsersIdServerRouteImport } from './routes/api/db.users.$id'
 
 const rootServerRouteImport = createServerRootRoute()
 
@@ -49,6 +52,11 @@ const PostsRoute = PostsRouteImport.update({
 const DeferredRoute = DeferredRouteImport.update({
   id: '/deferred',
   path: '/deferred',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DbUsersRoute = DbUsersRouteImport.update({
+  id: '/db-users',
+  path: '/db-users',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PathlessLayoutRoute = PathlessLayoutRouteImport.update({
@@ -117,9 +125,20 @@ const ApiUsersUserIdServerRoute = ApiUsersUserIdServerRouteImport.update({
   path: '/$userId',
   getParentRoute: () => ApiUsersServerRoute,
 } as any)
+const ApiDbUsersServerRoute = ApiDbUsersServerRouteImport.update({
+  id: '/api/db/users',
+  path: '/api/db/users',
+  getParentRoute: () => rootServerRouteImport,
+} as any)
+const ApiDbUsersIdServerRoute = ApiDbUsersIdServerRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiDbUsersServerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/db-users': typeof DbUsersRoute
   '/deferred': typeof DeferredRoute
   '/posts': typeof PostsRouteWithChildren
   '/redirect': typeof RedirectRoute
@@ -134,6 +153,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/db-users': typeof DbUsersRoute
   '/deferred': typeof DeferredRoute
   '/redirect': typeof RedirectRoute
   '/posts/$postId': typeof PostsPostIdRoute
@@ -148,6 +168,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_pathlessLayout': typeof PathlessLayoutRouteWithChildren
+  '/db-users': typeof DbUsersRoute
   '/deferred': typeof DeferredRoute
   '/posts': typeof PostsRouteWithChildren
   '/redirect': typeof RedirectRoute
@@ -165,6 +186,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/db-users'
     | '/deferred'
     | '/posts'
     | '/redirect'
@@ -179,6 +201,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/db-users'
     | '/deferred'
     | '/redirect'
     | '/posts/$postId'
@@ -192,6 +215,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_pathlessLayout'
+    | '/db-users'
     | '/deferred'
     | '/posts'
     | '/redirect'
@@ -209,6 +233,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PathlessLayoutRoute: typeof PathlessLayoutRouteWithChildren
+  DbUsersRoute: typeof DbUsersRoute
   DeferredRoute: typeof DeferredRoute
   PostsRoute: typeof PostsRouteWithChildren
   RedirectRoute: typeof RedirectRoute
@@ -218,30 +243,53 @@ export interface RootRouteChildren {
 export interface FileServerRoutesByFullPath {
   '/customScript.js': typeof CustomScriptDotjsServerRoute
   '/api/users': typeof ApiUsersServerRouteWithChildren
+  '/api/db/users': typeof ApiDbUsersServerRouteWithChildren
   '/api/users/$userId': typeof ApiUsersUserIdServerRoute
+  '/api/db/users/$id': typeof ApiDbUsersIdServerRoute
 }
 export interface FileServerRoutesByTo {
   '/customScript.js': typeof CustomScriptDotjsServerRoute
   '/api/users': typeof ApiUsersServerRouteWithChildren
+  '/api/db/users': typeof ApiDbUsersServerRouteWithChildren
   '/api/users/$userId': typeof ApiUsersUserIdServerRoute
+  '/api/db/users/$id': typeof ApiDbUsersIdServerRoute
 }
 export interface FileServerRoutesById {
   __root__: typeof rootServerRouteImport
   '/customScript.js': typeof CustomScriptDotjsServerRoute
   '/api/users': typeof ApiUsersServerRouteWithChildren
+  '/api/db/users': typeof ApiDbUsersServerRouteWithChildren
   '/api/users/$userId': typeof ApiUsersUserIdServerRoute
+  '/api/db/users/$id': typeof ApiDbUsersIdServerRoute
 }
 export interface FileServerRouteTypes {
   fileServerRoutesByFullPath: FileServerRoutesByFullPath
-  fullPaths: '/customScript.js' | '/api/users' | '/api/users/$userId'
+  fullPaths:
+    | '/customScript.js'
+    | '/api/users'
+    | '/api/db/users'
+    | '/api/users/$userId'
+    | '/api/db/users/$id'
   fileServerRoutesByTo: FileServerRoutesByTo
-  to: '/customScript.js' | '/api/users' | '/api/users/$userId'
-  id: '__root__' | '/customScript.js' | '/api/users' | '/api/users/$userId'
+  to:
+    | '/customScript.js'
+    | '/api/users'
+    | '/api/db/users'
+    | '/api/users/$userId'
+    | '/api/db/users/$id'
+  id:
+    | '__root__'
+    | '/customScript.js'
+    | '/api/users'
+    | '/api/db/users'
+    | '/api/users/$userId'
+    | '/api/db/users/$id'
   fileServerRoutesById: FileServerRoutesById
 }
 export interface RootServerRouteChildren {
   CustomScriptDotjsServerRoute: typeof CustomScriptDotjsServerRoute
   ApiUsersServerRoute: typeof ApiUsersServerRouteWithChildren
+  ApiDbUsersServerRoute: typeof ApiDbUsersServerRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/deferred'
       fullPath: '/deferred'
       preLoaderRoute: typeof DeferredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/db-users': {
+      id: '/db-users'
+      path: '/db-users'
+      fullPath: '/db-users'
+      preLoaderRoute: typeof DbUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_pathlessLayout': {
@@ -369,6 +424,20 @@ declare module '@tanstack/react-start/server' {
       preLoaderRoute: typeof ApiUsersUserIdServerRouteImport
       parentRoute: typeof ApiUsersServerRoute
     }
+    '/api/db/users': {
+      id: '/api/db/users'
+      path: '/api/db/users'
+      fullPath: '/api/db/users'
+      preLoaderRoute: typeof ApiDbUsersServerRouteImport
+      parentRoute: typeof rootServerRouteImport
+    }
+    '/api/db/users/$id': {
+      id: '/api/db/users/$id'
+      path: '/$id'
+      fullPath: '/api/db/users/$id'
+      preLoaderRoute: typeof ApiDbUsersIdServerRouteImport
+      parentRoute: typeof ApiDbUsersServerRoute
+    }
   }
 }
 
@@ -438,9 +507,21 @@ const ApiUsersServerRouteWithChildren = ApiUsersServerRoute._addFileChildren(
   ApiUsersServerRouteChildren,
 )
 
+interface ApiDbUsersServerRouteChildren {
+  ApiDbUsersIdServerRoute: typeof ApiDbUsersIdServerRoute
+}
+
+const ApiDbUsersServerRouteChildren: ApiDbUsersServerRouteChildren = {
+  ApiDbUsersIdServerRoute: ApiDbUsersIdServerRoute,
+}
+
+const ApiDbUsersServerRouteWithChildren =
+  ApiDbUsersServerRoute._addFileChildren(ApiDbUsersServerRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PathlessLayoutRoute: PathlessLayoutRouteWithChildren,
+  DbUsersRoute: DbUsersRoute,
   DeferredRoute: DeferredRoute,
   PostsRoute: PostsRouteWithChildren,
   RedirectRoute: RedirectRoute,
@@ -453,6 +534,7 @@ export const routeTree = rootRouteImport
 const rootServerRouteChildren: RootServerRouteChildren = {
   CustomScriptDotjsServerRoute: CustomScriptDotjsServerRoute,
   ApiUsersServerRoute: ApiUsersServerRouteWithChildren,
+  ApiDbUsersServerRoute: ApiDbUsersServerRouteWithChildren,
 }
 export const serverRouteTree = rootServerRouteImport
   ._addFileChildren(rootServerRouteChildren)
